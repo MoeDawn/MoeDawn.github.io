@@ -10,6 +10,14 @@
       version: 'Java 26.3',
       type: '生存',
       address: 'ssjj2.top',
+      modpack: '原版,有正版验证',
+      noauth: true
+    },    
+    {
+      name: '26.3创造服',
+      version: 'Java 26.3',
+      type: '生存',
+      address: 'ssjj3.top',
       modpack: '原版,无正版验证',
       noauth: true
     },
