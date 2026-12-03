@@ -24,7 +24,7 @@
   ];
 
   const SERVERS_ARCHIVED = [
-    { name: '僵毁', version: 'Build 42.20.2 端口号:17544', type: '模组PVE生存', address: 'mc.ssjj2.top', closed: true, note: '公共服务器名称:PVZSSJJ3,访问服务器自动下载模组', archived: '2026.12' },
+    { name: '僵毁', version: 'Build 42.20.2', type: '模组PVE生存', address: 'mc.ssjj2.top', closed: true, note: '玩腻了,结档', archived: '2026.12' },
     { name: '亡者世界', version: 'Java 1.20.1', type: '生存 · 整合包', address: 'ssjj3.top', closed: true, note: '已通关主线流程顺利结档', archived: '2026.9' },
     { name: '1.21 纯生存服', version: 'Java/基岩 1.21', type: '生存', address: 'ssjj2.top', closed: true, note: '双端互通', archived: '2025' },
     { name: '1.21 纯生存创造服', version: 'Java 1.21', type: '创造', address: 'cz.ssjj2.top', closed: true, note: '用于研究建筑的创造服', archived: '2025' },
