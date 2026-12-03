@@ -1,6 +1,7 @@
 /* 服务器数据 —— 以后更新服务器状态只改本文件。
-   开放服字段: name/version/type/address/modpack/noauth
-   历史服字段: name/version/type/address/closed/note/archived */
+   开放服字段: name/version/type/address/modpack
+   历史服字段: name/version/type/address/closed/note/archived
+   注: note 支持少量内联 HTML(如 <del>)，渲染时有意不转义；其余字段一律转义 */
 (function (global) {
   'use strict';
 
@@ -10,16 +11,14 @@
       version: 'Java 26.3',
       type: '生存',
       address: 'ssjj2.top',
-      modpack: '原版,有正版验证',
-      noauth: true
-    },    
+      modpack: '原版,有正版验证'
+    },
     {
       name: '26.3创造服',
       version: 'Java 26.3',
       type: '创造',
       address: 'ssjj3.top',
-      modpack: '原版,无正版验证',
-      noauth: true
+      modpack: '原版,无正版验证'
     }
   ];
 
@@ -40,33 +39,41 @@
     { name: '轻松愉快的休闲养老生活', version: '1.20.1', type: '生存 · 整合包', address: 'ssjj2.top', closed: true, note: '尸潮,感染,恐怖,挑战;<del>历经磨难</del>最后成功通关', archived: '2024.9' }
   ];
 
+  /* 字段转义；只有 note 例外(见文件头注释) */
+  const escapeHtml = function (v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  };
+
   function renderServerTables() {
     const activeTbody = document.getElementById('server-rows');
     const archiveTbody = document.getElementById('archive-rows');
     if (!activeTbody || !archiveTbody) return;
 
     activeTbody.innerHTML = SERVERS_ACTIVE.map(function (s) {
+      const addr = escapeHtml(s.address);
       const statusCell = s.game === 'zomboid'
         ? '<span class="status-badge">—</span>'
-        : '<span class="status-badge" data-status-for="' + s.address + '">查询中…</span>';
+        : '<span class="status-badge" data-status-for="' + addr + '">查询中…</span>';
       return '<tr class="server-row">' +
-        '<td><b>' + s.name + '</b></td>' +
-        '<td>' + s.version + '</td>' +
-        '<td>' + s.type + '</td>' +
-        '<td class="addr-cell"><code>' + s.address + '</code>' +
-        '<button class="copy-btn" data-copy="' + s.address + '" title="复制地址">⧉</button></td>' +
-        '<td>' + s.modpack + '</td>' +
+        '<td><b>' + escapeHtml(s.name) + '</b></td>' +
+        '<td>' + escapeHtml(s.version) + '</td>' +
+        '<td>' + escapeHtml(s.type) + '</td>' +
+        '<td class="addr-cell"><code>' + addr + '</code>' +
+        '<button class="copy-btn" data-copy="' + addr + '" title="复制地址">⧉</button></td>' +
+        '<td>' + escapeHtml(s.modpack) + '</td>' +
         '<td>' + statusCell + '</td>' +
         '</tr>';
     }).join('');
 
     archiveTbody.innerHTML = SERVERS_ARCHIVED.map(function (s) {
       return '<tr>' +
-        '<td><b>' + s.name + '</b></td>' +
-        '<td>' + s.version + '</td>' +
+        '<td><b>' + escapeHtml(s.name) + '</b></td>' +
+        '<td>' + escapeHtml(s.version) + '</td>' +
         '<td>' + (s.note || '—') + '</td>' +
-        '<td>' + (s.archived || '—') + '</td>' +
-        '<td><code>' + s.address + '</code></td>' +
+        '<td>' + escapeHtml(s.archived || '—') + '</td>' +
+        '<td><code>' + escapeHtml(s.address) + '</code></td>' +
         '</tr>';
     }).join('');
   }
@@ -76,9 +83,9 @@
     if (!heroBadges || !window.MC_SERVERS) return;
     heroBadges.insertAdjacentHTML('beforeend', SERVERS_ACTIVE.map(function (s) {
       const label = s.name + (s.version ? ' ' + s.version.replace(/^Java /, '') : '');
-      const statusHost = s.game === 'zomboid' ? '' : ' data-status-host="' + s.address + '"';
+      const statusHost = s.game === 'zomboid' ? '' : ' data-status-host="' + escapeHtml(s.address) + '"';
       return '<span class="badge badge-status"' + statusHost + '>' +
-        '<span class="dot"></span><span class="badge-text">' + label + '</span></span>';
+        '<span class="dot"></span><span class="badge-text">' + escapeHtml(label) + '</span></span>';
     }).join(''));
   }
 

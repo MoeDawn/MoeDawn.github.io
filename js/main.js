@@ -16,6 +16,13 @@
   let chaosHook = null;
   const toastEl = document.getElementById('toast');
 
+  /* --- 手机浏览器地址栏颜色跟随主题 --- */
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const syncThemeColor = function () {
+    if (themeColorMeta) themeColorMeta.content = root.dataset.theme === 'light' ? '#fff5fa' : '#0b0e1a';
+  };
+  syncThemeColor();
+
   const showToast = function (msg, duration, flash) {
     toastEl.textContent = msg;
     if (flash) {
@@ -66,6 +73,7 @@
       root.dataset.theme = next;
       try { localStorage.setItem('theme', next); } catch (e) { /* 隐私模式 */ }
       toggleBtn.textContent = next === 'dark' ? '🌙' : '☀️';
+      syncThemeColor();
       themeClickCount++;
       if (themeClickCount <= 4) {
         showToast(CHAOS_LINES[themeClickCount - 1], 2200);
@@ -75,6 +83,7 @@
         root.dataset.theme = 'dark';
         try { localStorage.setItem('theme', 'dark'); } catch (e) { /* 隐私模式 */ }
         toggleBtn.textContent = '💫';
+        syncThemeColor();
         root.classList.add('chaos-theme');
         window.MC_MAIN && window.MC_MAIN.enterChaosTheme && window.MC_MAIN.enterChaosTheme();
       }
@@ -162,6 +171,7 @@
       .catch(function () { return { unknown: true }; });
   };
   const applyToCell = function (el, state) {
+    el.classList.remove('online', 'offline', 'unknown');
     if (state.online) {
       el.textContent = (typeof state.players === 'number' ? '在线 · ' + state.players + ' 人' : '在线');
       el.classList.add('online');
@@ -169,7 +179,8 @@
       el.textContent = '离线';
       el.classList.add('offline');
     } else {
-      el.textContent = '在线 · 人数未知';
+      el.textContent = '状态未知';
+      el.classList.add('unknown');
     }
   };
   const applyToHeroBadge = function (badge, state) {
@@ -177,15 +188,23 @@
     if (state.online) { text.textContent += ' · 在线'; badge.classList.add('is-online'); }
     else if (state.offline) { text.textContent += ' · 离线'; badge.classList.add('is-offline'); }
   };
+  const queryHost = function (host, isRetry) {
+    queryStatus(host).then(function (state) {
+      const failed = !!state.unknown;
+      statusCells.forEach(function (el) { if (el.dataset.statusFor === host) applyToCell(el, state); });
+      if (!failed) {
+        heroBadges.forEach(function (b) { if (b.dataset.statusHost === host) applyToHeroBadge(b, state); });
+      }
+      // 查询失败时自动重试一次（间隔 10 秒），避免徽章一直停留在"状态未知"
+      if (failed && !isRetry) {
+        setTimeout(function () { queryHost(host, true); }, 10000);
+      }
+    });
+  };
   const queryAndApplyStatus = function () {
     const hosts = [];
     statusCells.forEach(function (el) { if (hosts.indexOf(el.dataset.statusFor) < 0) hosts.push(el.dataset.statusFor); });
-    hosts.forEach(function (host) {
-      queryStatus(host).then(function (state) {
-        statusCells.forEach(function (el) { if (el.dataset.statusFor === host) applyToCell(el, state); });
-        heroBadges.forEach(function (b) { if (b.dataset.statusHost === host) applyToHeroBadge(b, state); });
-      });
-    });
+    hosts.forEach(function (host) { queryHost(host, false); });
   };
   queryAndApplyStatus();
 
@@ -339,11 +358,14 @@
     });
 
     let tx = 0, ty = 0, cx = 0, cy = 0, rafId = null;
-    document.addEventListener('mousemove', function (e) {
-      tx = (e.clientX / window.innerWidth - .5) * -90;
-      ty = (e.clientY / window.innerHeight - .5) * -90;
-      if (!chaos.on && rafId === null) rafId = requestAnimationFrame(step);
-    }, { passive: true });
+    // 用户偏好减少动效时,跳过鼠标视差(星空保持静止绘制)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.addEventListener('mousemove', function (e) {
+        tx = (e.clientX / window.innerWidth - .5) * -90;
+        ty = (e.clientY / window.innerHeight - .5) * -90;
+        if (!chaos.on && rafId === null) rafId = requestAnimationFrame(step);
+      }, { passive: true });
+    }
     function step() {
       cx += (tx - cx) * .08;
       cy += (ty - cy) * .08;

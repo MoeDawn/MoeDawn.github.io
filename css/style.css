@@ -47,7 +47,7 @@ body {
 }
 [data-theme="dark"] #starfield { display: block; }
 [data-theme="dark"] .hero, [data-theme="dark"] .layout, [data-theme="dark"] .footer { position: relative; z-index: 1; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .faq-card a, .section > p a {
@@ -261,6 +261,7 @@ a:hover { text-decoration: underline; }
 .status-badge { font-size: .8rem; color: var(--text-dim); white-space: nowrap; }
 .status-badge.online { color: #34d399; font-weight: 600; }
 .status-badge.offline { color: #f87171; font-weight: 600; }
+.status-badge.unknown { color: var(--text-dim); font-style: italic; }
 
 .archive-box {
   border: 1px solid var(--card-border); border-radius: 12px;

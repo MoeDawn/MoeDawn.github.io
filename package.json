@@ -1,0 +1,8 @@
+{
+  "name": "moedawn-github-io",
+  "private": true,
+  "description": "新人须知问题 兼 脑溢血急救中心 — MC 服务器宣传页",
+  "scripts": {
+    "test": "node --test"
+  }
+}
